@@ -1,0 +1,47 @@
+name: Build and Deploy Ad-Free Site
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    paths-ignore:
+      - 'README.md'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run generator unit tests
+        run: python3 -m unittest discover -s generator -v
+
+      - name: Generate static site
+        run: |
+          python3 generator/build_site.py --out dist
+          test -f dist/index.html
+          test -f dist/CNAME
+          test -f dist/.nojekyll
+          test -f dist/sitemap.xml
+          test ! -e dist/v1
+
+      - name: Deploy static pages preserving /v1/latest
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          keep_files: true
+          enable_jekyll: false
+          commit_message: "Deploy programmatic SEO site (preserving /v1/latest)"
