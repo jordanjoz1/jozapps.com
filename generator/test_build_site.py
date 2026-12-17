@@ -32,7 +32,14 @@ class BuildSiteTests(unittest.TestCase):
             self.assertTrue((out_dir / "robots.txt").is_file())
             self.assertTrue((out_dir / "sitemap.xml").is_file())
             self.assertTrue((out_dir / "privacy" / "index.html").is_file())
+            self.assertTrue((out_dir / "numbertwist" / "index.html").is_file())
             self.assertFalse((out_dir / "v1").exists())
+
+            numbertwist_html = (out_dir / "numbertwist" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="privacypolicy"', numbertwist_html)
+            self.assertIn("com.jozapps.NumberTwist", numbertwist_html)
+            self.assertIn("Firebase Crashlytics", numbertwist_html)
+            self.assertIn("support@jozapps.com", numbertwist_html)
 
             max_bytes = 0
             for page in builder.pages:

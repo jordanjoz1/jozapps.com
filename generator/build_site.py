@@ -20,6 +20,7 @@ from typing import Iterable
 
 DOMAIN = "https://jozapps.com"
 PLAY_BASE = "https://play.google.com/store/apps/details?id=com.jozapps.MetricConverter"
+NUMBERTWIST_PLAY_URL = "https://play.google.com/store/apps/details?id=com.jozapps.NumberTwist"
 US_CUP_ML = 236.5882365
 MM_PER_INCH = 25.4
 
@@ -448,6 +449,7 @@ class SiteBuilder:
         cta_title: str = "Need this offline on Android?",
         cta_sub: str = "Get Unit & Currency Converter (~5 MB, 4.8★, works anywhere — no internet needed)",
         cta_btn: str = "Get Free App",
+        cta_url: str | None = None,
     ) -> None:
         rec = PageRecord(rel_path=rel_path, cluster=cluster)
         self.pages.append(rec)
@@ -499,7 +501,7 @@ class SiteBuilder:
     <strong>{html.escape(cta_title)}</strong>
     <span>{html.escape(cta_sub)}</span>
   </div>
-  <a class="btn" href="{play_url(campaign)}" rel="noopener">{html.escape(cta_btn)}</a>
+  <a class="btn" href="{html.escape(cta_url, quote=True) if cta_url else play_url(campaign)}" rel="noopener">{html.escape(cta_btn)}</a>
 </aside>
 </main>
 <footer>
@@ -577,6 +579,7 @@ class SiteBuilder:
 <h1>Privacy Policy &amp; Terms of Service</h1>
 <section class="hero-card">
   <p>TERMS OF SERVICE: This application and site reserve the right to anonymously log aggregated usage metrics (limited to screen/page views, feature interactions, and conversion categories — never raw selected text or personal information) for the purpose of product improvement through Google Analytics / Firebase Analytics. The developer is not liable for any damages due to imprecision or inaccuracy of any conversions.</p>
+  <p>Looking for the <a href="/numbertwist/#privacypolicy">Number Twist Privacy Policy</a>?</p>
   <p>Contact: <a href="mailto:support@jozapps.com">support@jozapps.com</a></p>
 </section>"""
         self.render_page(
@@ -585,6 +588,31 @@ class SiteBuilder:
             "Privacy Policy & Terms of Service — Unit Converter | jozapps.com",
             "Privacy Policy and Terms of Service for Unit & Currency Converter on Android and jozapps.com.",
             privacy_body,
+        )
+
+        numbertwist_body = """<p class="crumb"><a href="/">jozapps.com</a> / Number Twist</p>
+<h1>Number Twist</h1>
+<p class="lead">Fast, ad-free mental math puzzle game for Android (<code>com.jozapps.NumberTwist</code>) featuring Classic, Gutsy, Untimed Zen, and Daily Twist modes.</p>
+<section id="privacypolicy" class="hero-card">
+  <h2>Privacy Policy</h2>
+  <p class="lead">Effective date: December 16, 2026 · App: <strong>Number Twist</strong> (<code>com.jozapps.NumberTwist</code>) · Developer: <strong>jozapps.com</strong></p>
+  <p><strong>Overview:</strong> Number Twist is a free, ad-free mental math puzzle game. The developer does not collect personal information directly, displays no third-party advertisements, and does not sell user data.</p>
+  <p><strong>On-Device Storage:</strong> Game progress, high scores, Daily Twist streaks, unlocked achievements, and app preferences (theme, sound, haptics, and solver hints) are stored locally on your device and may be backed up by Android's standard OS Auto Backup.</p>
+  <p><strong>Anonymous Analytics (Firebase Analytics / Google Analytics for Firebase):</strong> The app logs aggregated, non-personal gameplay and UI events (such as screen views, selected game modes, difficulty, level progress, hint usage, and settings changes) solely to understand feature usage and improve gameplay. Advertising ID (<code>AD_ID</code>) collection and ad personalization signals are disabled.</p>
+  <p><strong>Crash Diagnostics (Firebase Crashlytics):</strong> If the app encounters an error or crash, Firebase Crashlytics collects crash stack traces, basic device/OS diagnostics, and non-personal gameplay state keys (screen, game mode, difficulty, level, and player rank) solely to diagnose and fix bugs.</p>
+  <p><strong>Google Play Games Services (Optional):</strong> You may optionally sign in with Google Play Games Services for leaderboards and achievements. That optional integration is provided by Google and governed by Google's Privacy Policy; all puzzle modes remain playable offline without signing in.</p>
+  <p><strong>Data Deletion &amp; Contact:</strong> You can delete all locally stored game data anytime via Android Settings → Apps → Number Twist → Storage → Clear storage, and manage Play Games profile data in Google Play Games settings. For privacy questions, contact <a href="mailto:support@jozapps.com">support@jozapps.com</a>.</p>
+</section>"""
+        self.render_page(
+            "numbertwist/index.html",
+            "convert",
+            "Number Twist — Mental Math Puzzle Game & Privacy Policy | jozapps.com",
+            "Official page and Privacy Policy for Number Twist (com.jozapps.NumberTwist) on Android.",
+            numbertwist_body,
+            cta_title="Play Number Twist on Android",
+            cta_sub="Free, ad-free mental math puzzle game — Classic, Gutsy, Untimed Zen & Daily Twist.",
+            cta_btn="Get Number Twist",
+            cta_url=NUMBERTWIST_PLAY_URL,
         )
 
     def _build_charts_cluster(self) -> None:
