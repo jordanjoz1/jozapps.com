@@ -450,6 +450,7 @@ class SiteBuilder:
         cta_sub: str = "Get Unit & Currency Converter (~5 MB, 4.8★, works anywhere — no internet needed)",
         cta_btn: str = "Get Free App",
         cta_url: str | None = None,
+        show_cta: bool = True,
     ) -> None:
         rec = PageRecord(rel_path=rel_path, cluster=cluster)
         self.pages.append(rec)
@@ -470,6 +471,18 @@ class SiteBuilder:
         def nav_attr(key: str) -> str:
             return ' aria-current="page"' if active_nav == key else ""
 
+        cta_block = ""
+        if show_cta:
+            cta_href = html.escape(cta_url, quote=True) if cta_url else play_url(campaign)
+            cta_block = f"""
+<aside class="app-banner" aria-label="Android app">
+  <div>
+    <strong>{html.escape(cta_title)}</strong>
+    <span>{html.escape(cta_sub)}</span>
+  </div>
+  <a class="btn" href="{cta_href}" rel="noopener">{html.escape(cta_btn)}</a>
+</aside>"""
+
         doc = f"""<!DOCTYPE html>
 <html lang="{html.escape(lang)}">
 <head>
@@ -486,27 +499,21 @@ class SiteBuilder:
 <body>
 <div class="wrap">
 <header class="top">
-  <a class="brand" href="/"><span class="brand-badge" aria-hidden="true">⇄</span>Unit Converter</a>
+  <a class="brand" href="/"><span class="brand-badge" aria-hidden="true">J</span>jozapps.com</a>
   <nav class="nav-links" aria-label="Main navigation">
-    <a href="/convert/"{nav_attr("convert")}>Workshop &amp; Units</a>
+    <a href="/convert/"{nav_attr("convert")}>Converter</a>
     <a href="/baking/"{nav_attr("baking")}>Baking</a>
     <a href="/travel/"{nav_attr("travel")}>Travel FX</a>
     <a href="/charts/"{nav_attr("charts")}>Charts</a>
+    <a href="/numbertwist/"{nav_attr("numbertwist")}>Number Twist</a>
   </nav>
 </header>
 <main>
-{body_html}
-<aside class="app-banner" aria-label="Android app">
-  <div>
-    <strong>{html.escape(cta_title)}</strong>
-    <span>{html.escape(cta_sub)}</span>
-  </div>
-  <a class="btn" href="{html.escape(cta_url, quote=True) if cta_url else play_url(campaign)}" rel="noopener">{html.escape(cta_btn)}</a>
-</aside>
+{body_html}{cta_block}
 </main>
 <footer>
-  <span>© {date.today().year} jozapps.com — Fast, ad-free unit &amp; currency tools</span>
-  <span><a href="/privacy/">Privacy &amp; Terms</a> · <a href="mailto:support@jozapps.com">support@jozapps.com</a></span>
+  <span>© {date.today().year} jozapps.com — Ad-free Android apps &amp; utilities</span>
+  <span><a href="/privacy/">Privacy &amp; Terms</a> · <a href="/numbertwist/#privacypolicy">Number Twist Privacy</a> · <a href="mailto:support@jozapps.com">support@jozapps.com</a></span>
 </footer>
 </div>
 <script defer src="/assets/app.js"></script>
@@ -531,48 +538,56 @@ class SiteBuilder:
         self._write_sitemaps_and_robots()
 
     def _build_home_and_privacy(self) -> None:
-        home_body = f"""<h1>Unit &amp; Currency Converter — Fast, Free &amp; Ad-Free</h1>
-<p class="lead">Convert millimeters to inch fractions, look up the nearest SAE wrench, weigh baking ingredients in grams or cups, and check offline travel currency amounts.</p>
-<section class="hero-card" data-calc="linear" data-factor="0.0393700787" data-mode="mul">
-  <div class="calc-grid">
-    <div class="field"><label for="home-src">Millimeters (mm)</label><input id="home-src" data-role="src" type="number" step="any" value="14"></div>
-    <div class="field"><label for="home-dst">Inches (in)</label><input id="home-dst" data-role="dst" type="number" step="any" value="0.5512"></div>
-  </div>
-  <div class="chip-row">
-    <a class="chip" href="/convert/14-mm-to-inches-fraction/">14 mm = 35/64 in (9/16" wrench)</a>
-    <a class="chip" href="/baking/120-grams-ap-flour-to-cups/">120 g Flour = 1 cup</a>
-    <a class="chip" href="/travel/usd-to-jpy-offline-chart/">USD to JPY Travel Card</a>
-    <a class="chip" href="/charts/metric-to-sae-wrench-equivalents/">Metric ↔ SAE Wrench Chart</a>
-  </div>
-</section>
-<h2>Explore Specialized Tools</h2>
+        home_body = f"""<h1>jozapps.com</h1>
+<p class="lead">Fast, free, ad-free Android apps and utilities by Jordan Jozwiak.</p>
+<h2>Apps</h2>
 <div class="cards">
-  <a class="card-link" href="/charts/metric-to-sae-wrench-equivalents/"><strong>Workshop &amp; Wrenches</strong>1–150 mm fraction &amp; nearest SAE socket guides, torque, and PSI.</a>
-  <a class="card-link" href="/baking/"><strong>Baking Cups &amp; Grams</strong>Convert grams and cups using accurate flour, sugar, and butter weights.</a>
-  <a class="card-link" href="/travel/"><strong>Travel Cheat-Sheets</strong>Pocket currency amounts updated daily, plus °C/°F and luggage weight.</a>
-  <a class="card-link" href="/de/umrechnen/"><strong>Global Languages</strong>Deutsch · Español · Português · Français converter hubs.</a>
+  <div class="card-link">
+    <strong>Unit &amp; Currency Converter</strong>
+    <p>Simple app for converting common units in the Metric and English systems of measurement. Choose the unit type, enter a quantity, select the units, and presto!</p>
+    <div class="chip-row">
+      <a class="btn" href="{play_url("home")}" rel="noopener">Get on Google Play</a>
+      <a class="chip" href="/convert/">Web Converter</a>
+      <a class="chip" href="/baking/">Baking</a>
+      <a class="chip" href="/travel/">Travel FX</a>
+      <a class="chip" href="/charts/">Charts</a>
+    </div>
+  </div>
+  <div class="card-link">
+    <strong>Number Twist</strong>
+    <p>Fast, ad-free mental math puzzle game featuring Classic, Gutsy, Untimed Zen, and Daily Twist modes.</p>
+    <div class="chip-row">
+      <a class="btn" href="{html.escape(NUMBERTWIST_PLAY_URL, quote=True)}" rel="noopener">Get on Google Play</a>
+      <a class="chip" href="/numbertwist/">App &amp; Privacy Page</a>
+      <a class="chip" href="/numbertwist/#privacypolicy">Privacy Policy</a>
+    </div>
+  </div>
 </div>
-<h2>What Android Users Say</h2>
+<h2>User Reviews</h2>
 <div class="cards">
-  <div class="card-link"><strong>★★★★★ Daily Essential</strong>"I use this daily and it hasn't failed me yet."</div>
-  <div class="card-link"><strong>★★★★★ Clean &amp; Complete</strong>"By far the most complete and easy to use converter."</div>
-  <div class="card-link"><strong>★★★★★ Instant Results</strong>"Very easy to use, responds very quickly."</div>
-</div>"""
+  <div class="card-link"><strong>★★★★★</strong>"I use this daily and it hasn't failed me yet." (<a href="https://play.google.com/store/apps/details?id=com.jozapps.MetricConverter&amp;reviewId=17543553355018552867" rel="noopener">Full Review</a>)</div>
+  <div class="card-link"><strong>★★★★★</strong>"By far the most complete and easy to use converter." (<a href="https://play.google.com/store/apps/details?id=com.jozapps.MetricConverter&amp;reviewId=10864128276848380156" rel="noopener">Full Review</a>)</div>
+  <div class="card-link"><strong>★★★★★</strong>"Very easy to use, responds very quickly" (<a href="https://play.google.com/store/apps/details?id=com.jozapps.MetricConverter&amp;reviewId=04999477731577989697" rel="noopener">Full Review</a>)</div>
+  <div class="card-link"><strong>★★★★★</strong>"Accurate and useful." (<a href="https://play.google.com/store/apps/details?id=com.jozapps.MetricConverter&amp;reviewId=14979534381353437290" rel="noopener">Full Review</a>)</div>
+</div>
+<section id="privacy-policy" class="hero-card">
+  <h2>Privacy Policy</h2>
+  <p>TERMS OF SERVICE: This application reserves the right to anonymously track and report a user's activity (limited to pageviews and conversion types — never raw selected text or personal information) for the purpose of app improvement through Google Analytics / Firebase Analytics. The developer is not liable for any damages due to imprecision or inaccuracy of any conversions.</p>
+  <p><a href="/privacy/">Unit Converter Privacy &amp; Terms</a> · <a href="/numbertwist/#privacypolicy">Number Twist Privacy Policy</a> · <a href="mailto:support@jozapps.com">support@jozapps.com</a></p>
+</section>"""
         self.render_page(
             "index.html",
             "convert",
-            "Unit & Currency Converter — Free Online & Android App | jozapps.com",
-            "Fast, ad-free unit converter for mm to inch fractions, SAE wrench equivalents, baking grams to cups, and live travel currency cheat-sheets.",
+            "jozapps.com — Ad-Free Android Apps & Utilities",
+            "Ad-free Android apps by Jordan Jozwiak: Unit & Currency Converter and Number Twist, plus fast offline-friendly web converters.",
             home_body,
             json_ld=[{
                 "@context": "https://schema.org",
-                "@type": "WebApplication",
-                "name": "Unit & Currency Converter",
+                "@type": "WebSite",
+                "name": "jozapps.com",
                 "url": f"{DOMAIN}/",
-                "applicationCategory": "UtilitiesApplication",
-                "operatingSystem": "Web, Android",
             }],
-            campaign="home",
+            show_cta=False,
         )
 
         privacy_body = """<p class="crumb"><a href="/">Home</a> / Privacy &amp; Terms</p>
@@ -609,6 +624,7 @@ class SiteBuilder:
             "Number Twist — Mental Math Puzzle Game & Privacy Policy | jozapps.com",
             "Official page and Privacy Policy for Number Twist (com.jozapps.NumberTwist) on Android.",
             numbertwist_body,
+            active_nav="numbertwist",
             cta_title="Play Number Twist on Android",
             cta_sub="Free, ad-free mental math puzzle game — Classic, Gutsy, Untimed Zen & Daily Twist.",
             cta_btn="Get Number Twist",
@@ -707,9 +723,24 @@ class SiteBuilder:
         self.render_page(
             "convert/index.html",
             "convert",
-            "Workshop & Everyday Unit Converters — jozapps.com",
-            "Convert mm to inch fractions, SAE wrenches, torque N·m to ft-lb, PSI to bar, Celsius to Fahrenheit, kg to lb, and km to miles.",
-            """<h1>Workshop &amp; Everyday Converters</h1>
+            "Unit & Currency Converter — Free Online & Android App | jozapps.com",
+            "Fast, ad-free unit converter for mm to inch fractions, SAE wrench equivalents, baking grams to cups, torque, PSI, and live travel currency cheat-sheets.",
+            """<p class="crumb"><a href="/">Home</a> / Converter</p>
+<h1>Unit &amp; Currency Converter — Fast, Free &amp; Ad-Free</h1>
+<p class="lead">Convert millimeters to inch fractions, look up the nearest SAE wrench, weigh baking ingredients in grams or cups, and check offline travel currency amounts.</p>
+<section class="hero-card" data-calc="linear" data-factor="0.0393700787" data-mode="mul">
+  <div class="calc-grid">
+    <div class="field"><label for="home-src">Millimeters (mm)</label><input id="home-src" data-role="src" type="number" step="any" value="14"></div>
+    <div class="field"><label for="home-dst">Inches (in)</label><input id="home-dst" data-role="dst" type="number" step="any" value="0.5512"></div>
+  </div>
+  <div class="chip-row">
+    <a class="chip" href="/convert/14-mm-to-inches-fraction/">14 mm = 35/64 in (9/16" wrench)</a>
+    <a class="chip" href="/baking/120-grams-ap-flour-to-cups/">120 g Flour = 1 cup</a>
+    <a class="chip" href="/travel/usd-to-jpy-offline-chart/">USD to JPY Travel Card</a>
+    <a class="chip" href="/charts/metric-to-sae-wrench-equivalents/">Metric ↔ SAE Wrench Chart</a>
+  </div>
+</section>
+<h2>Workshop &amp; Everyday Converters</h2>
 <div class="cards">
   <a class="card-link" href="/convert/14-mm-to-inches-fraction/"><strong>mm to Inch Fractions + SAE</strong>1 mm to 150 mm with tape-measure fractions &amp; wrench hints.</a>
   <a class="card-link" href="/convert/100-nm-to-ft-lb/"><strong>Torque (N·m ↔ ft-lb)</strong>Automotive &amp; bike torque wrench specs.</a>
@@ -717,8 +748,23 @@ class SiteBuilder:
   <a class="card-link" href="/convert/180-c-to-f/"><strong>Temperature (°C ↔ °F)</strong>Weather and oven temperature conversions.</a>
   <a class="card-link" href="/convert/23-kg-to-lb/"><strong>Weight (kg ↔ lb)</strong>Luggage, shipping, and gym weight charts.</a>
   <a class="card-link" href="/convert/10-km-to-mi/"><strong>Distance (km ↔ mi, cm ↔ in)</strong>Travel distances and everyday dimensions.</a>
+</div>
+<h2>Explore Specialized Tools</h2>
+<div class="cards">
+  <a class="card-link" href="/charts/metric-to-sae-wrench-equivalents/"><strong>Workshop &amp; Wrenches</strong>1–150 mm fraction &amp; nearest SAE socket guides, torque, and PSI.</a>
+  <a class="card-link" href="/baking/"><strong>Baking Cups &amp; Grams</strong>Convert grams and cups using accurate flour, sugar, and butter weights.</a>
+  <a class="card-link" href="/travel/"><strong>Travel Cheat-Sheets</strong>Pocket currency amounts updated daily, plus °C/°F and luggage weight.</a>
+  <a class="card-link" href="/de/umrechnen/"><strong>Global Languages</strong>Deutsch · Español · Português · Français converter hubs.</a>
 </div>""",
             active_nav="convert",
+            json_ld=[{
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "Unit & Currency Converter",
+                "url": f"{DOMAIN}/convert/",
+                "applicationCategory": "UtilitiesApplication",
+                "operatingSystem": "Web, Android",
+            }],
             campaign="workshop",
         )
 
