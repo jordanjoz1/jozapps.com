@@ -12,6 +12,7 @@ import argparse
 import html
 import json
 import math
+import shutil
 from dataclasses import dataclass
 from datetime import date
 from fractions import Fraction
@@ -19,6 +20,7 @@ from pathlib import Path
 from typing import Iterable
 
 DOMAIN = "https://jozapps.com"
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 PLAY_BASE = "https://play.google.com/store/apps/details?id=com.jozapps.MetricConverter"
 NUMBERTWIST_PLAY_URL = "https://play.google.com/store/apps/details?id=com.jozapps.NumberTwist"
 US_CUP_ML = 236.5882365
@@ -535,6 +537,7 @@ class SiteBuilder:
         self._build_baking_cluster()
         self._build_travel_cluster()
         self._build_localized_clusters()
+        self._copy_static_apps()
         self._write_sitemaps_and_robots()
 
     def _build_home_and_privacy(self) -> None:
@@ -557,7 +560,8 @@ class SiteBuilder:
     <strong>Number Twist</strong>
     <p>Fast, ad-free mental math puzzle game featuring Classic, Gutsy, Untimed Zen, and Daily Twist modes.</p>
     <div class="chip-row">
-      <a class="btn" href="{html.escape(NUMBERTWIST_PLAY_URL, quote=True)}" rel="noopener">Get on Google Play</a>
+      <a class="btn" href="/numbertwist/daily/">Play Daily Twist</a>
+      <a class="chip" href="{html.escape(NUMBERTWIST_PLAY_URL, quote=True)}" rel="noopener">Get on Google Play</a>
       <a class="chip" href="/numbertwist/">App &amp; Privacy Page</a>
       <a class="chip" href="/numbertwist/#privacypolicy">Privacy Policy</a>
     </div>
@@ -608,6 +612,10 @@ class SiteBuilder:
         numbertwist_body = """<p class="crumb"><a href="/">jozapps.com</a> / Number Twist</p>
 <h1>Number Twist</h1>
 <p class="lead">Fast, ad-free mental math puzzle game for Android (<code>com.jozapps.NumberTwist</code>) featuring Classic, Gutsy, Untimed Zen, and Daily Twist modes.</p>
+<div class="chip-row">
+  <a class="btn" href="/numbertwist/daily/">Play Today's Daily Twist</a>
+  <a class="chip" href="#privacypolicy">Privacy Policy</a>
+</div>
 <section id="privacypolicy" class="hero-card">
   <h2>Privacy Policy</h2>
   <p class="lead">Effective date: December 16, 2026 · App: <strong>Number Twist</strong> (<code>com.jozapps.NumberTwist</code>) · Developer: <strong>jozapps.com</strong></p>
@@ -1221,6 +1229,11 @@ class SiteBuilder:
                     cta_btn=loc["cta_btn"],
                 )
 
+    def _copy_static_apps(self) -> None:
+        daily_src = STATIC_DIR / "numbertwist" / "daily"
+        if daily_src.is_dir():
+            shutil.copytree(daily_src, self.out_dir / "numbertwist" / "daily", dirs_exist_ok=True)
+
     def _write_sitemaps_and_robots(self) -> None:
         today = date.today().isoformat()
         by_cluster: dict[str, list[PageRecord]] = {}
@@ -1230,10 +1243,15 @@ class SiteBuilder:
         index_entries = []
         for cluster, recs in sorted(by_cluster.items()):
             sm_name = f"sitemap-{cluster}.xml"
-            urls = "\n".join(
+            url_items = [
                 f"  <url><loc>{html.escape(r.canonical_url)}</loc><lastmod>{today}</lastmod></url>"
                 for r in recs
-            )
+            ]
+            if cluster == "convert" and (self.out_dir / "numbertwist" / "daily" / "index.html").is_file():
+                url_items.append(
+                    f"  <url><loc>{DOMAIN}/numbertwist/daily/</loc><lastmod>{today}</lastmod></url>"
+                )
+            urls = "\n".join(url_items)
             self.write(
                 sm_name,
                 f'<?xml version="1.0" encoding="UTF-8"?>\n'

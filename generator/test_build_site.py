@@ -50,6 +50,15 @@ EXTERNAL_URL_CONTRACTS: list[dict[str, object]] = [
             "support@jozapps.com",
         ],
     },
+    {
+        "external_consumer": "Number Twist Android Daily Twist share link (https://jozapps.com/numbertwist/daily/)",
+        "rel_path": "numbertwist/daily/index.html",
+        "required_ids": [],
+        "required_text": [
+            "Number Twist",
+            "Daily Twist",
+        ],
+    },
 ]
 
 
@@ -112,6 +121,10 @@ class BuildSiteTests(unittest.TestCase):
         self.assertTrue((self.out_dir / "sitemap.xml").is_file())
         self.assertTrue((self.out_dir / "privacy" / "index.html").is_file())
         self.assertTrue((self.out_dir / "numbertwist" / "index.html").is_file())
+        self.assertTrue((self.out_dir / "numbertwist" / "daily" / "index.html").is_file())
+        self.assertTrue((self.out_dir / "numbertwist" / "daily" / "daily_overrides.json").is_file())
+        self.assertTrue((self.out_dir / "numbertwist" / "daily" / "fonts" / "anudrg.ttf").is_file())
+        self.assertTrue((self.out_dir / "numbertwist" / "daily" / "favicon.svg").is_file())
         self.assertFalse((self.out_dir / "v1").exists())
 
         for page in self.builder.pages:
@@ -178,7 +191,7 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn("reviewId=04999477731577989697", home_raw)
         self.assertIn("reviewId=14979534381353437290", home_raw)
         self.assertNotIn('data-calc="linear"', home_raw)
-        for expected_href in ("/convert/", "/baking/", "/travel/", "/charts/", "/numbertwist/", "/privacy/"):
+        for expected_href in ("/convert/", "/baking/", "/travel/", "/charts/", "/numbertwist/", "/numbertwist/daily/", "/privacy/"):
             self.assertIn(expected_href, home_parsed.internal_hrefs)
 
         convert_raw, convert_parsed = self._parse_page("convert/index.html")
@@ -242,6 +255,7 @@ class BuildSiteTests(unittest.TestCase):
             "https://jozapps.com/",
             "https://jozapps.com/privacy/",
             "https://jozapps.com/numbertwist/",
+            "https://jozapps.com/numbertwist/daily/",
             "https://jozapps.com/convert/",
         ):
             self.assertIn(f"<loc>{expected_url}</loc>", sitemap_convert)
